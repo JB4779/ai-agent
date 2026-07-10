@@ -5,23 +5,32 @@ schema_run_python_file = {
     "type": "function",
     "function": {
         "name": "run_python_file",
-        "description": "Executes a Python file relative to the working directory and returns its output.",
+        "description": (
+            "Executes a Python file inside the working directory and returns "
+            "its standard output, standard error, and exit status. Use this "
+            "function whenever the user asks to run or execute a Python file."
+        ),
         "parameters": {
             "type": "object",
-            "required": ["file_path"],
             "properties": {
                 "file_path": {
                     "type": "string",
-                    "description": "Path to the Python file relative to the working directory.",
+                    "description": (
+                        "Path to the Python file to execute, relative to the "
+                        "working directory, such as 'tests.py' or 'main.py'."
+                    ),
                 },
                 "args": {
                     "type": "array",
-                    "description": "Optional command-line arguments to pass to the Python program.",
                     "items": {
-                        "type": "string"
+                        "type": "string",
                     },
+                    "description": (
+                        "Optional command-line arguments to pass to the Python file."
+                    ),
                 },
             },
+            "required": ["file_path"],
         },
     },
 }
