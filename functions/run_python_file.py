@@ -1,6 +1,32 @@
 import os
 import subprocess
 
+schema_run_python_file = {
+    "type": "function",
+    "function": {
+        "name": "run_python_file",
+        "description": "Executes a Python file relative to the working directory and returns its output.",
+        "parameters": {
+            "type": "object",
+            "required": ["file_path"],
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "Path to the Python file relative to the working directory.",
+                },
+                "args": {
+                    "type": "array",
+                    "description": "Optional command-line arguments to pass to the Python program.",
+                    "items": {
+                        "type": "string"
+                    },
+                },
+            },
+        },
+    },
+}
+
+
 def run_python_file(
     working_directory: str, file_path: str, args: list[str] | None = None
 ) -> str:
@@ -10,6 +36,7 @@ def run_python_file(
         target_file = os.path.normpath(os.path.join(working_directory_abs, file_path))
         valid_target_file = os.path.commonpath([working_directory_abs, target_file]) == working_directory_abs
         is_file = os.path.isfile(target_file)
+
 
         command = ["python", target_file]
         if args is not None:
