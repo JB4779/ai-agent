@@ -30,38 +30,52 @@ def main():
         {"role": "user", "content": args.user_prompt}
     ]
 
-    response = client.chat.completions.create(
-        model="openrouter/free",
-        messages=messages,
-        tools=available_functions,
-        temperature=0
-    )
-    
-    if response.usage is None:
-        raise RuntimeError("AI API request failed")
+    for call_loop in range(20):
 
-    if args.verbose:
-        print(f'User prompt:\n{args.user_prompt}\n')   
-        print(f"Prompt tokens: {response.usage.prompt_tokens}")
-        print(f"Response tokens: {response.usage.completion_tokens}")
-
-    message = response.choices[0].message
-
-    if message.tool_calls:
+        response = client.chat.completions.create(
+            model="openrouter/free",
+            messages=messages,
+            tools=available_functions,
+            temperature=0
+        )
         
-        for tool_call in message.tool_calls:
+        if response.usage is None:
+            raise RuntimeError("AI API request failed")
 
-            result_message = call_function(tool_call, args.verbose)
-            if not result_message["content"]:
-                raise RuntimeError("Function returned empty content")
+        if args.verbose:
+            print(f'User prompt: {args.user_prompt}\n')   
+            print(f"Prompt tokens: {response.usage.prompt_tokens}")
+            print(f"Response tokens: {response.usage.completion_tokens}")
+
+        message = response.choices[0].message
+        messages.append(message)
+
+        if message.tool_calls:
             
-            if args.verbose:
-                print(f"-> {result_message["content"]}")
+            for tool_call in message.tool_calls:
 
-    else:
-        print(f"\nResponse:\n{response.choices[0].message.content}")
+                result_message = call_function(tool_call, args.verbose)
+                if not result_message["content"]:
+                    raise RuntimeError("Function returned empty content")
+                
+                messages.append(result_message)
 
-   
+                if args.verbose:
+                    print(f"-> {result_message["content"]}")
+
+        else:
+            print(f"\nResponse:\n{response.choices[0].message.content}")
+            exit(0)
+            
+    #end loop
+    if not messages:
+        print(f'No response received after {call_loop + 1} iterations.')
+        exit(1)
+
+    
+
+
+
 
 if __name__ == "__main__":
     main()
